@@ -1,0 +1,18 @@
+[data-ez-move-counter] {
+  box-sizing: border-box;
+  flex: none;
+  width: 64px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: #312e2b;
+  color: #fff;
+  font: 600 20px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-ez-move-counter][hidden] {
+  display: none !important;
+}

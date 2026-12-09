@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "EZ Move Count",
+  "version": "0.1.0",
+  "description": "Shows the latest move number during a live Chess.com game.",
+  "content_scripts": [
+    {
+      "matches": ["https://www.chess.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ez-move-count@local.invalid",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}
