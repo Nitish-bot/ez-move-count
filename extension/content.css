@@ -13,6 +13,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+[data-ez-move-counter][data-format="moves"] {
+  width: 352px;
+  padding: 0 8px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
 [data-ez-move-counter][hidden] {
   display: none !important;
 }

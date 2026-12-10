@@ -2,7 +2,11 @@
   "manifest_version": 3,
   "name": "EZ Move Count",
   "version": "0.1.0",
-  "description": "Shows the move number in live games and analysis on Chess.com.",
+  "description": "Shows the move number or move row in Chess.com games and analysis.",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html"
+  },
   "content_scripts": [
     {
       "matches": [

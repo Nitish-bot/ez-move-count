@@ -2,7 +2,7 @@
 
 EZ Move Count shows a move number above the move list during a live Chess.com game or on the Analysis Board. The display stays fixed while the move list scrolls. It follows the latest move in live games and the viewed position in analysis, and hides when reliable move information is unavailable.
 
-The current implementation supports the number-only display. The option to show both moves is tracked separately.
+Use the extension's toolbar dropdown to choose **Number only** (the default) or **Number and moves**. The choice is saved locally in the browser and applied to open Chess.com tabs.
 
 ## Build for review
 
@@ -29,6 +29,8 @@ Install dependencies with `npm ci`. The project uses Extension.js to build brows
 3. Scroll through the move list and check that the counter stays in place and keeps the same dimensions.
 4. Switch away from the Moves tab or turn on Focus Mode. The counter should disappear when the move list is unavailable and return when the list is visible again.
 5. Open the Analysis Board. Step through moves and variations and check that the counter follows the viewed position. At the starting position, including before the first move of an imported position, it should show `—`.
+6. Switch the toolbar dropdown to **Number and moves**. Check partial and complete move rows in live play and analysis, including a variation, an imported Black-to-move position, figurine notation, captures, checks and promotions. Reopen the popup and check that the setting persists; check another open Chess.com tab for the same setting.
+7. Check that each format keeps its dimensions as moves change and that long move rows fit. Repeat the checks in Chrome and Firefox.
 
 ## Development and checks
 

@@ -3,6 +3,32 @@
   const pageLocation = location;
   let counter;
   let lastPath = pageLocation.pathname;
+  let displayFormat = 'number';
+
+  function moveText(node) {
+    const content = node?.querySelector('.node-highlight-content');
+    if (!content) return '';
+    function read(element) {
+      if (element.nodeType === Node.TEXT_NODE) return element.textContent;
+      if (element.nodeType !== Node.ELEMENT_NODE) return '';
+      if (element.classList.contains('icon-font-chess')) {
+        const piece = element.getAttribute('data-figurine');
+        return /^[KQRBN]$/.test(piece || '') ? piece : '?';
+      }
+      return Array.from(element.childNodes, read).join('');
+    }
+    const text = read(content).replace(/\s/g, '');
+    return /^(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?$/.test(text) ? text : '';
+  }
+
+  function liveMoveRow(row, number) {
+    const white = row.querySelector('.node.white-move.main-line-ply');
+    const black = row.querySelector('.node.black-move.main-line-ply');
+    const whiteText = moveText(white);
+    const blackText = moveText(black);
+    if ((white && !whiteText) || (black && !blackText) || (!whiteText && !blackText)) return '';
+    return whiteText ? `${number}. ${whiteText}${blackText ? ` ${blackText}` : ''}` : `${number}... ${blackText}`;
+  }
 
   function isStartingPosition(list) {
     const boardId = list.getAttribute('board-id');
@@ -42,6 +68,36 @@
     return number && /^[1-9]\d*$/.test(number) ? number : '';
   }
 
+  function analysisMoveRow(list, number) {
+    const selected = list.querySelector('.node .node-highlight-content.selected');
+    const node = selected?.closest('.node');
+    const text = moveText(node);
+    if (!node || !text) return '';
+    if (node.classList.contains('white-move')) return `${number}. ${text}`;
+    if (!node.classList.contains('black-move')) return '';
+
+    const row = node.closest('.main-line-row');
+    const inlineMove = node.closest('.inline-move');
+    let white = row?.querySelector('.node.white-move.main-line-ply');
+    if (!row && inlineMove?.previousElementSibling?.classList.contains('inline-move')) {
+      white = inlineMove.previousElementSibling.querySelector('.node.white-move');
+    }
+    let previousRow = row || node.closest('.variation-row');
+    if (!white && previousRow) {
+      previousRow = previousRow.previousElementSibling;
+      while (previousRow?.classList.contains('variation-row')) {
+        previousRow = previousRow.previousElementSibling;
+      }
+      if (previousRow?.classList.contains('main-line-row') &&
+          previousRow.getAttribute('data-whole-move-number') === number) {
+        white = previousRow.querySelector('.node.white-move.main-line-ply');
+      }
+    }
+    const whiteText = moveText(white);
+    if (white && !whiteText) return '';
+    return whiteText ? `${number}. ${whiteText} ${text}` : `${number}... ${text}`;
+  }
+
   function isAnalysisStart(list) {
     const view = list.closest('.analysis-view-component');
     const first = view?.querySelector('button[aria-label="First Move"]');
@@ -72,6 +128,7 @@
       counter.hidden = true;
     }
     counter.setAttribute('aria-label', isLivePage ? 'Latest move number' : 'Viewed move number');
+    counter.setAttribute('data-format', displayFormat);
     const scrollId = list.getAttribute('scroll-container-id');
     const scrollArea = scrollId && pageDocument.getElementById(scrollId);
     if (!scrollArea || !scrollArea.contains(list)) {
@@ -90,10 +147,11 @@
     let value = '';
     if (isAnalysisPage) {
       value = analysisMoveNumber(list);
+      if (value && displayFormat === 'moves') value = analysisMoveRow(list, value);
       if (!value && isAnalysisStart(list)) value = '—';
     } else if (isLivePage && lastRow && moveNumber && /^[1-9]\d*$/.test(moveNumber) &&
         lastRow.querySelector('.node.main-line-ply')) {
-      value = moveNumber;
+      value = displayFormat === 'moves' ? liveMoveRow(lastRow, moveNumber) : moveNumber;
     } else if (isLivePage && !lastRow && emptyList && emptyList.children.length === 0 &&
                !emptyList.textContent.trim() && isStartingPosition(list)) {
       value = '—';
@@ -117,14 +175,30 @@
 
   new MutationObserver(updateCounter).observe(pageDocument, {
     childList: true,
+    characterData: true,
     subtree: true,
     attributes: true,
     attributeFilter: [
       'class', 'style', 'hidden', 'aria-hidden', 'data-whole-move-number',
-      'scroll-container-id', 'board-id', 'id', 'disabled',
+      'scroll-container-id', 'board-id', 'id', 'disabled', 'data-figurine',
     ],
   });
   window.addEventListener('popstate', updateCounter);
+  const storage = globalThis['chrome']?.storage;
+  if (storage) {
+    let changed = false;
+    storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local' || !changes.displayFormat) return;
+      changed = true;
+      displayFormat = changes.displayFormat.newValue === 'moves' ? 'moves' : 'number';
+      updateCounter();
+    });
+    storage.local.get('displayFormat', (settings) => {
+      if (changed) return;
+      displayFormat = settings.displayFormat === 'moves' ? 'moves' : 'number';
+      updateCounter();
+    });
+  }
   window.setInterval(() => {
     if (lastPath !== pageLocation.pathname) {
       lastPath = pageLocation.pathname;
