@@ -123,3 +123,25 @@ test('hides a move row if a figurine cannot be read', (t) => {
   t.after(() => dom.window.close());
   assert.equal(dom.window.document.querySelector('[data-ez-move-counter]').hidden, true);
 });
+
+test('a completed game shows the viewed row without later moves', async (t) => {
+  const dom = openPage(`<div id="scroll"><wc-simple-move-list scroll-container-id="scroll">
+    <div class="main-line-row" data-whole-move-number="18">
+      <div class="node white-move main-line-ply"><span class="node-highlight-content selected"><span class="icon-font-chess queen-white" data-figurine="Q"></span>c2</span></div>
+      <div class="node black-move main-line-ply"><span class="node-highlight-content">h5</span></div>
+    </div>
+    <div class="main-line-row result-row"><span class="game-result">1-0</span></div>
+  </wc-simple-move-list></div>`, 'https://www.chess.com/game/live/185063969350?move=31', storage({ displayFormat: 'moves' }));
+  t.after(() => dom.window.close());
+  const document = dom.window.document;
+  const moves = document.querySelectorAll('.node-highlight-content');
+  const counter = document.querySelector('[data-ez-move-counter]');
+  assert.equal(counter.textContent, '18. Qc2');
+  moves[0].classList.remove('selected');
+  moves[1].classList.add('selected');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(counter.textContent, '18. Qc2 h5');
+  moves[1].classList.remove('selected');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(counter.hidden, true);
+});

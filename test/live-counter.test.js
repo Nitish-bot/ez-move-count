@@ -215,9 +215,35 @@ test('hides the counter for completed games', () => {
       </div>
       <div class="game-result">1-0</div>
     </wc-simple-move-list></div>
-  `, 'https://www.chess.com/game/12345');
+  `, 'https://www.chess.com/play/online');
   assert.ok(!counter(dom.window.document) || counter(dom.window.document).hidden);
   dom.window.close();
+});
+
+test('shows the viewed move when replaying a completed game', async (t) => {
+  const dom = openGame(`
+    <div id="live-game-tab-scroll-container">
+      <wc-simple-move-list scroll-container-id="live-game-tab-scroll-container" board-id="board-single">
+        <div class="main-line-row" data-whole-move-number="18">
+          <div data-node="0-34" class="node white-move main-line-ply"><span class="node-highlight-content selected"><span class="icon-font-chess queen-white" data-figurine="Q"></span> c2</span></div>
+          <div class="node black-move main-line-ply"><span class="node-highlight-content">h5</span></div>
+        </div>
+        <div class="main-line-row" data-whole-move-number="19">
+          <div class="node white-move main-line-ply"><span class="node-highlight-content">a4</span></div>
+        </div>
+        <div class="main-line-row move-list-row result-row"><span class="game-result">1-0</span></div>
+      </wc-simple-move-list>
+    </div>
+  `, 'https://www.chess.com/game/live/185063969350?move=31');
+  t.after(() => dom.window.close());
+  const document = dom.window.document;
+  assert.equal(counter(document).hidden, false);
+  assert.equal(counter(document).textContent, '18');
+  const moves = document.querySelectorAll('.node-highlight-content');
+  moves[0].classList.remove('selected');
+  moves[2].classList.add('selected');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(counter(document).textContent, '19');
 });
 
 test('hides an empty list until a starting board is recognized', () => {

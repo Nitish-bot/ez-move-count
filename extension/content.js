@@ -113,6 +113,7 @@
   function updateCounter() {
     const isLivePage = /^\/play\/online\/?$/.test(pageLocation.pathname) ||
       /^\/game\/(?:live\/)?\d+\/?$/.test(pageLocation.pathname);
+    const isGamePage = /^\/game\/(?:live\/)?\d+\/?$/.test(pageLocation.pathname);
     const isAnalysisPage = /^\/analysis(?:\/|$)/.test(pageLocation.pathname);
     const list = isLivePage ? pageDocument.querySelector('wc-simple-move-list') :
       isAnalysisPage ? pageDocument.querySelector('wc-move-list.analysis-view-movelist') : null;
@@ -121,13 +122,14 @@
       counter = undefined;
       return;
     }
+    const isReplay = isGamePage && Boolean(list.querySelector('.game-result'));
 
     if (!counter) {
       counter = pageDocument.createElement('div');
       counter.setAttribute('data-ez-move-counter', '');
       counter.hidden = true;
     }
-    counter.setAttribute('aria-label', isLivePage ? 'Latest move number' : 'Viewed move number');
+    counter.setAttribute('aria-label', isLivePage && !isReplay ? 'Latest move number' : 'Viewed move number');
     counter.setAttribute('data-format', displayFormat);
     const scrollId = list.getAttribute('scroll-container-id');
     const scrollArea = scrollId && pageDocument.getElementById(scrollId);
@@ -145,10 +147,13 @@
     const emptyList = list.querySelector('.toggle-timestamps, .timestamps-with-base-time');
     const moveNumber = lastRow?.getAttribute('data-whole-move-number');
     let value = '';
-    if (isAnalysisPage) {
+    if (isAnalysisPage || isReplay) {
       value = analysisMoveNumber(list);
       if (value && displayFormat === 'moves') value = analysisMoveRow(list, value);
-      if (!value && isAnalysisStart(list)) value = '—';
+      if (!value && (isAnalysisStart(list) ||
+          (isReplay && !list.querySelector('.node-highlight-content.selected') && isStartingPosition(list)))) {
+        value = '—';
+      }
     } else if (isLivePage && lastRow && moveNumber && /^[1-9]\d*$/.test(moveNumber) &&
         lastRow.querySelector('.node.main-line-ply')) {
       value = displayFormat === 'moves' ? liveMoveRow(lastRow, moveNumber) : moveNumber;
@@ -156,7 +161,7 @@
                !emptyList.textContent.trim() && isStartingPosition(list)) {
       value = '—';
     }
-    let visible = Boolean(value) && (!isLivePage || !list.querySelector('.game-result'));
+    let visible = Boolean(value) && (!isLivePage || isReplay || !list.querySelector('.game-result'));
     for (let element = list; element; element = element.parentElement) {
       const style = getComputedStyle(element);
       if (element.hasAttribute('hidden') || element.getAttribute('aria-hidden') === 'true' ||

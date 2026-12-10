@@ -1,6 +1,6 @@
 # EZ Move Count
 
-EZ Move Count shows a move number above the move list during a live Chess.com game or on the Analysis Board. The display stays fixed while the move list scrolls. It follows the latest move in live games and the viewed position in analysis, and hides when reliable move information is unavailable.
+EZ Move Count shows a move number above the move list during a live Chess.com game, a completed game replay, or on the Analysis Board. The display stays fixed while the move list scrolls. It follows the latest move in live games and the viewed position in replays and analysis, and hides when reliable move information is unavailable.
 
 Use the extension's toolbar dropdown to choose **Number only** (the default) or **Number and moves**. The choice is saved locally in the browser and applied to open Chess.com tabs.
 
