@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="EZ Move Count logo">
+  <rect width="128" height="128" rx="29" fill="#b9e56e"/>
+  <path d="M30 100h67v-9H30zm8-14h52l-5-12 1-22-13-18-17-7-13 5-7 17-9 10 4 9 15-3-5 11z" fill="#202a22"/>
+  <circle cx="57" cy="44" r="3" fill="#b9e56e"/>
+  <path d="M91 26h13M94 34h10M97 42h7" fill="none" stroke="#202a22" stroke-width="4" stroke-linecap="round"/>
+</svg>

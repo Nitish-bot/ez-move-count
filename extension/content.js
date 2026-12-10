@@ -2,6 +2,7 @@
   const pageDocument = document;
   const pageLocation = location;
   let counter;
+  let counterText;
   let lastPath = pageLocation.pathname;
   let displayFormat = 'number';
 
@@ -120,6 +121,7 @@
     if (!list) {
       counter?.remove();
       counter = undefined;
+      counterText = undefined;
       return;
     }
     const isReplay = isGamePage && Boolean(list.querySelector('.game-result'));
@@ -128,6 +130,8 @@
       counter = pageDocument.createElement('div');
       counter.setAttribute('data-ez-move-counter', '');
       counter.hidden = true;
+      counterText = pageDocument.createElement('span');
+      counter.append(counterText);
     }
     counter.setAttribute('aria-label', isLivePage && !isReplay ? 'Latest move number' : 'Viewed move number');
     counter.setAttribute('data-format', displayFormat);
@@ -136,6 +140,7 @@
     if (!scrollArea || !scrollArea.contains(list)) {
       counter.remove();
       counter = undefined;
+      counterText = undefined;
       return;
     }
     if (scrollArea.previousElementSibling !== counter) {
@@ -173,8 +178,8 @@
     if (counter.hidden !== !visible) {
       counter.hidden = !visible;
     }
-    if (counter.textContent !== value) {
-      counter.textContent = value;
+    if (counterText.textContent !== value) {
+      counterText.textContent = value;
     }
   }
 

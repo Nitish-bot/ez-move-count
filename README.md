@@ -1,37 +1,58 @@
 # EZ Move Count
 
-EZ Move Count shows a move number above the move list during a live Chess.com game, a completed game replay, or on the Analysis Board. The display stays fixed while the move list scrolls. It follows the latest move in live games and the viewed position in replays and analysis, and hides when reliable move information is unavailable.
+<img src="extension/icons/logo.svg" alt="EZ Move Count logo" width="96">
 
-Use the extension's **Show moves** toolbar switch to choose **Number only** (off, the default) or **Number and moves** (on). The choice is saved locally in the browser and applied to open Chess.com tabs.
+A tiny browser extension that puts the move count right where you can see it on Chess.com.
 
-## Build for review
+I built this after watching GothamChess struggle to show the move count during his recap of the 2026 World Chess Championship. It felt like one of those little problems that deserved a little solution. So, here we are. ♞
 
-Install dependencies with `npm ci`. The project uses Extension.js to build browser-specific packages. The Extension.js development tool collects anonymous command telemetry by default. Set `EXTENSION_TELEMETRY_DISABLED=1` to opt out. [Extension.js telemetry documentation](https://github.com/extension-js/extension.js/blob/main/docs/TELEMETRY.md)
+## What does it do?
+
+It adds a small counter above the move list on Chess.com. That's it, really.
+
+- In a live game, it follows the latest move, even if you're looking back through the game.
+- In a replay or on the Analysis Board, it follows the position you're looking at, including variations.
+- Click the extension icon and switch on **Show moves** if you'd like to see the moves too: `24. Bb5 h4` instead of just `24`.
+- Your preference is saved in your browser and shared with your open Chess.com tabs.
+
+At the starting position you'll see `—`. If the extension can't reliably find the moves, it hides the counter until it can. Everything runs locally in your browser.
+
+## Give it a try
+
+You'll need [Node.js](https://nodejs.org/) and a desktop browser. Clone this repo, open a terminal in the project folder, and install the dependencies:
+
+```sh
+npm ci
+```
+
+Then pick your browser:
 
 ### Chrome
 
 1. Run `npm run build`.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Select **Load unpacked** and choose the `dist/chrome` folder inside this project.
-4. Reload any Chess.com tab that was already open.
+3. Click **Load unpacked** and select the `dist/chrome` folder in this project.
+4. Reload any Chess.com tabs you already had open.
 
 ### Firefox
 
 1. Run `npm run build:firefox`.
 2. Open `about:debugging#/runtime/this-firefox`.
-3. Select **Load Temporary Add-on** and choose `dist/firefox/manifest.json` inside this project.
-4. Reload any Chess.com tab that was already open. Firefox removes this temporary add-on when it closes.
+3. Click **Load Temporary Add-on** and select `dist/firefox/manifest.json` in this project.
+4. Reload any Chess.com tabs you already had open. Firefox removes the temporary add-on when it closes, so you'll need to load it again next time.
 
-## Review the counter
+## Tinkering
 
-1. Open or start a live game on Chess.com. The counter should show `—` at the starting position, then the current chess move number as moves are played.
-2. Look back at an earlier move while the game continues. The counter should keep showing the latest move number.
-3. Scroll through the move list and check that the counter stays in place and keeps the same dimensions.
-4. Switch away from the Moves tab or turn on Focus Mode. The counter should disappear when the move list is unavailable and return when the list is visible again.
-5. Open the Analysis Board. Step through moves and variations and check that the counter follows the viewed position. At the starting position, including before the first move of an imported position, it should show `—`.
-6. Turn on **Show moves** in the toolbar popup. Check partial and complete move rows in live play and analysis, including a variation, an imported Black-to-move position, figurine notation, captures, checks and promotions. Reopen the popup and check that the setting persists; check another open Chess.com tab for the same setting.
-7. Check that each format keeps its dimensions as moves change and that long move rows fit. Repeat the checks in Chrome and Firefox.
+This is a hobby project, and you're very welcome to poke around.
 
-## Development and checks
+```sh
+npm run dev          # start the extension in development mode
+npm test             # run the tests
+npm run typecheck    # check the JavaScript types
+```
 
-Run `npm run dev` to start Extension.js in development mode. To choose Firefox, run `npm run dev -- --browser=firefox`. Run `npm test` and `npm run typecheck` for the automated checks.
+For Firefox development, run `npm run dev -- --browser=firefox`. The project uses Extension.js, which collects anonymous command telemetry by default. Set `EXTENSION_TELEMETRY_DISABLED=1` to opt out; [their telemetry docs](https://github.com/extension-js/extension.js/blob/main/docs/TELEMETRY.md) have the details.
+
+If you're checking a change by hand, try a live game and an analysis board, flip the **Show moves** switch, and resize the browser or sidebar. The counter should stay in place, fit the available space, and follow the right move. Long notation can wrap on narrow layouts. The [project notes](docs/move-counter.md) have more detail on the intended behavior.
+
+Built for the love of chess and the joy of fixing a tiny annoyance. Not affiliated with Chess.com or GothamChess.

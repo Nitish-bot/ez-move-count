@@ -1,23 +1,45 @@
 [data-ez-move-counter] {
   box-sizing: border-box;
   flex: none;
-  width: 64px;
-  height: 40px;
+  inline-size: min(100%, 3.2em);
+  min-block-size: 2em;
+  min-inline-size: 0;
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
-  background: #312e2b;
-  color: #fff;
+  border: 1px solid #526547;
+  border-radius: 6px;
+  background: #293326;
+  color: #f3f8e9;
+  box-shadow: inset 3px 0 0 #b9e56e;
   font: 600 20px/1 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
 [data-ez-move-counter][data-format="moves"] {
-  width: 352px;
-  padding: 0 8px;
+  inline-size: min(100%, 14em);
+  min-block-size: 2.5em;
+  padding: 0.2em 0.5em;
   font-size: 16px;
-  white-space: nowrap;
+}
+
+[data-ez-move-counter] > span {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  text-align: center;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+@supports (font-size: 1cqi) {
+  [data-ez-move-counter] > span {
+    font-size: clamp(0.75em, 31.25cqi, 1em);
+  }
+
+  [data-ez-move-counter][data-format="moves"] > span {
+    font-size: clamp(0.75em, 7.7cqi, 1em);
+  }
 }
 
 [data-ez-move-counter][hidden] {

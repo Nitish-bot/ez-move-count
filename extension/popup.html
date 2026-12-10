@@ -8,10 +8,35 @@
     <script src="popup.js" defer></script>
   </head>
   <body>
-    <label class="setting" for="display-format">
-      <span>Show moves</span>
-      <input id="display-format" type="checkbox" role="switch" disabled aria-describedby="display-help">
-    </label>
-    <p id="display-help">Off: number only<br>On: number and moves</p>
+    <main class="popup">
+      <header class="brand">
+        <img src="icons/logo.svg" alt="" width="42" height="42">
+        <div>
+          <p class="eyebrow">A LITTLE CHESS HELPER</p>
+          <h1>EZ Move Count</h1>
+        </div>
+      </header>
+
+      <section class="intro">
+        <p class="intro-kicker"><span aria-hidden="true"></span> KEEP YOUR EYES ON THE GAME</p>
+        <h2>Every move,<br>at a glance.</h2>
+        <p>A little counter for the big moments on Chess.com.</p>
+        <div class="example" aria-label="Example: move 24">
+          <span class="example-label">MOVE</span>
+          <span class="example-number">24<span>.</span></span>
+          <span class="example-note">Just an example</span>
+        </div>
+      </section>
+
+      <section class="preferences" aria-label="Display settings">
+        <div class="section-heading">YOUR DISPLAY <span>01</span></div>
+        <label class="setting" for="display-format">
+          <span class="setting-copy"><strong>Show moves</strong><span>Include the moves alongside the number.</span></span>
+          <input id="display-format" type="checkbox" role="switch" disabled aria-describedby="display-help">
+        </label>
+        <p id="display-help">Off: <b>24</b> <span aria-hidden="true">·</span> On: <b>24. Bb5 h4</b></p>
+      </section>
+      <footer>Made for chess people <span aria-hidden="true">♥</span></footer>
+    </main>
   </body>
 </html>
