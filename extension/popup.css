@@ -7,13 +7,59 @@ body {
   font: 14px system-ui, sans-serif;
 }
 
-label {
-  display: block;
-  margin-bottom: 8px;
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   font-weight: 600;
+  cursor: pointer;
 }
 
-select {
-  width: 100%;
-  padding: 6px;
+input[role="switch"] {
+  appearance: none;
+  box-sizing: border-box;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 11px;
+  background: #777;
+  cursor: pointer;
+}
+
+input[role="switch"]::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+input[role="switch"]:checked {
+  background: #81b64c;
+}
+
+input[role="switch"]:checked::before {
+  transform: translateX(16px);
+}
+
+input[role="switch"]:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+input[role="switch"]:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+p {
+  margin: 10px 0 0;
+  color: #ccc;
+  font-size: 12px;
+  line-height: 1.5;
 }

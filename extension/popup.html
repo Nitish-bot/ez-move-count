@@ -8,10 +8,10 @@
     <script src="popup.js" defer></script>
   </head>
   <body>
-    <label for="display-format">Display format</label>
-    <select id="display-format" disabled>
-      <option value="number">Number only</option>
-      <option value="moves">Number and moves</option>
-    </select>
+    <label class="setting" for="display-format">
+      <span>Show moves</span>
+      <input id="display-format" type="checkbox" role="switch" disabled aria-describedby="display-help">
+    </label>
+    <p id="display-help">Off: number only<br>On: number and moves</p>
   </body>
 </html>

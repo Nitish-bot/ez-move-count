@@ -1,11 +1,11 @@
 (() => {
-  const select = /** @type {HTMLSelectElement} */ (document.querySelector('#display-format'));
+  const toggle = /** @type {HTMLInputElement} */ (document.querySelector('#display-format'));
   const storage = globalThis['chrome'].storage.local;
   storage.get('displayFormat', (settings) => {
-    select.value = settings.displayFormat === 'moves' ? 'moves' : 'number';
-    select.disabled = false;
+    toggle.checked = settings.displayFormat === 'moves';
+    toggle.disabled = false;
   });
-  select.addEventListener('change', () => {
-    storage.set({ displayFormat: select.value });
+  toggle.addEventListener('change', () => {
+    storage.set({ displayFormat: toggle.checked ? 'moves' : 'number' });
   });
 })();
