@@ -22,10 +22,44 @@
     return true;
   }
 
+  function analysisMoveNumber(list) {
+    const selected = list.querySelectorAll('.node .node-highlight-content.selected');
+    if (selected.length !== 1) return '';
+    const node = selected[0].closest('.node');
+    const row = node?.closest('.main-line-row');
+    let number = row?.getAttribute('data-whole-move-number');
+    if (!row) {
+      let move = node?.closest('.inline-move');
+      while (move && move.classList.contains('inline-move')) {
+        const label = move.querySelector(':scope > .move-number');
+        if (label) {
+          number = label.textContent.trim().match(/^([1-9]\d*)\.(?:\.\.)?$/)?.[1];
+          break;
+        }
+        move = move.previousElementSibling;
+      }
+    }
+    return number && /^[1-9]\d*$/.test(number) ? number : '';
+  }
+
+  function isAnalysisStart(list) {
+    const view = list.closest('.analysis-view-component');
+    const first = view?.querySelector('button[aria-label="First Move"]');
+    const previous = view?.querySelector('button[aria-label="Previous Move"]');
+    const boardId = list.getAttribute('board-id');
+    const board = boardId && pageDocument.getElementById(boardId);
+    return !list.querySelector('.node-highlight-content.selected') &&
+      first?.hasAttribute('disabled') && previous?.hasAttribute('disabled') &&
+      board?.querySelectorAll('.piece.wk').length === 1 &&
+      board?.querySelectorAll('.piece.bk').length === 1;
+  }
+
   function updateCounter() {
     const isLivePage = /^\/play\/online\/?$/.test(pageLocation.pathname) ||
       /^\/game\/(?:live\/)?\d+\/?$/.test(pageLocation.pathname);
-    const list = isLivePage ? pageDocument.querySelector('wc-simple-move-list') : null;
+    const isAnalysisPage = /^\/analysis(?:\/|$)/.test(pageLocation.pathname);
+    const list = isLivePage ? pageDocument.querySelector('wc-simple-move-list') :
+      isAnalysisPage ? pageDocument.querySelector('wc-move-list.analysis-view-movelist') : null;
     if (!list) {
       counter?.remove();
       counter = undefined;
@@ -35,9 +69,9 @@
     if (!counter) {
       counter = pageDocument.createElement('div');
       counter.setAttribute('data-ez-move-counter', '');
-      counter.setAttribute('aria-label', 'Latest move number');
       counter.hidden = true;
     }
+    counter.setAttribute('aria-label', isLivePage ? 'Latest move number' : 'Viewed move number');
     const scrollId = list.getAttribute('scroll-container-id');
     const scrollArea = scrollId && pageDocument.getElementById(scrollId);
     if (!scrollArea || !scrollArea.contains(list)) {
@@ -54,14 +88,17 @@
     const emptyList = list.querySelector('.toggle-timestamps, .timestamps-with-base-time');
     const moveNumber = lastRow?.getAttribute('data-whole-move-number');
     let value = '';
-    if (lastRow && moveNumber && /^[1-9]\d*$/.test(moveNumber) &&
+    if (isAnalysisPage) {
+      value = analysisMoveNumber(list);
+      if (!value && isAnalysisStart(list)) value = '—';
+    } else if (isLivePage && lastRow && moveNumber && /^[1-9]\d*$/.test(moveNumber) &&
         lastRow.querySelector('.node.main-line-ply')) {
       value = moveNumber;
-    } else if (!lastRow && emptyList && emptyList.children.length === 0 &&
+    } else if (isLivePage && !lastRow && emptyList && emptyList.children.length === 0 &&
                !emptyList.textContent.trim() && isStartingPosition(list)) {
       value = '—';
     }
-    let visible = Boolean(value) && !list.querySelector('.game-result');
+    let visible = Boolean(value) && (!isLivePage || !list.querySelector('.game-result'));
     for (let element = list; element; element = element.parentElement) {
       const style = getComputedStyle(element);
       if (element.hasAttribute('hidden') || element.getAttribute('aria-hidden') === 'true' ||
@@ -84,7 +121,7 @@
     attributes: true,
     attributeFilter: [
       'class', 'style', 'hidden', 'aria-hidden', 'data-whole-move-number',
-      'scroll-container-id', 'board-id', 'id',
+      'scroll-container-id', 'board-id', 'id', 'disabled',
     ],
   });
   window.addEventListener('popstate', updateCounter);

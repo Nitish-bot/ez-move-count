@@ -1,8 +1,8 @@
 # EZ Move Count
 
-EZ Move Count shows the latest move number above the move list during a live Chess.com game. The display stays fixed while the move list scrolls. It follows the latest move when you look back and hides when the move list is unavailable.
+EZ Move Count shows a move number above the move list during a live Chess.com game or on the Analysis Board. The display stays fixed while the move list scrolls. It follows the latest move in live games and the viewed position in analysis, and hides when reliable move information is unavailable.
 
-This first implementation supports the number-only display for live games. The Analysis Board and the option to show both moves are tracked separately.
+The current implementation supports the number-only display. The option to show both moves is tracked separately.
 
 ## Build for review
 
@@ -28,6 +28,7 @@ Install dependencies with `npm ci`. The project uses Extension.js to build brows
 2. Look back at an earlier move while the game continues. The counter should keep showing the latest move number.
 3. Scroll through the move list and check that the counter stays in place and keeps the same dimensions.
 4. Switch away from the Moves tab or turn on Focus Mode. The counter should disappear when the move list is unavailable and return when the list is visible again.
+5. Open the Analysis Board. Step through moves and variations and check that the counter follows the viewed position. At the starting position, including before the first move of an imported position, it should show `—`.
 
 ## Development and checks
 
