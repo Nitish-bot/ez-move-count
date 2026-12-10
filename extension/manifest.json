@@ -5,17 +5,25 @@
   "description": "Shows the latest move number during a live Chess.com game.",
   "content_scripts": [
     {
-      "matches": ["https://www.chess.com/*"],
-      "js": ["content.js"],
-      "css": ["content.css"],
-      "run_at": "document_idle"
+      "matches": [
+        "https://www.chess.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "css": [
+        "content.css"
+      ]
     }
   ],
   "browser_specific_settings": {
     "gecko": {
       "id": "ez-move-count@local.invalid",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     }
   }

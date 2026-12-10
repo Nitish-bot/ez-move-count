@@ -3,10 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "dev": "extension dev ./extension",
+    "build": "extension build ./extension --browser=chrome",
+    "build:firefox": "extension build ./extension --browser=firefox",
     "test": "node --test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "extension": "^4.4.5",
     "jsdom": "^26.1.0",
     "typescript": "^5.9.3"
   }

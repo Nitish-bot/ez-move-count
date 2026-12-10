@@ -43,14 +43,14 @@ Provide a desktop browser extension for Chrome and Firefox that displays a fixed
 
 ## Implementation Decisions
 
-- Build a shared browser extension for desktop Chrome and Firefox, with a toolbar popup containing the two-option dropdown.
+- Build a shared browser extension for desktop Chrome and Firefox, with a toolbar popup containing the two-option dropdown. Use Extension.js for development and browser-specific builds.
 - Add a stationary display above the existing move list, leaving the native list usable. Give each display setting a fixed box width and height that stay unchanged through move updates. Size the move display to accommodate two long moves.
 - Treat a move number as shared by White's move and Black's reply. Render the known move row in White–Black order and use `...` when only Black's move is known.
 - Follow the latest played move during live play and the viewed position during analysis. Analysis variations and navigation must follow the active line, with no moves beyond the viewed position.
 - Use the moves rendered by Chess.com as the source of move information, consistent with the existing architecture decision. Recognize an empty starting position separately from missing or unreliable information.
 - Render text notation for pieces regardless of Chess.com's notation setting. Preserve the notation needed to describe each known move.
 - Store the setting in the browser and propagate changes to open Chess.com tabs. Process move information and settings locally.
-- The repository currently contains the glossary and architecture decision, with no extension implementation or established test infrastructure. Verify the actual page structure and how live moves and analysis selections are exposed during development.
+- The live number-only implementation and page-level tests are present. Verify the actual page structure and how live moves and analysis selections are exposed as the remaining features are developed.
 
 ## Testing Decisions
 
@@ -58,7 +58,7 @@ Provide a desktop browser extension for Chrome and Firefox that displays a fixed
 - Verify placement and stable dimensions across both modes and varying move lengths. Check that switching settings is the only cause of a size change.
 - Verify live updates, navigating to earlier positions while a live game progresses, analysis navigation and variations, partial rows, imported Black-to-move positions, the starting state, notation conversion, and unavailable move information.
 - Verify setting persistence and propagation to open tabs, plus installation and behavior in both desktop browsers. Inspect the actual live and analysis pages because their rendered structures are not yet verified.
-- There are no existing tests or comparable test patterns in this repository.
+- The existing page-level live-counter tests exercise the extension against representative Chess.com markup. Use these as prior art for behavior tests.
 
 ## Out of Scope
 

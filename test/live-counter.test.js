@@ -20,7 +20,7 @@ function counter(document) {
 test('shows the latest move number above the live move list', () => {
   const dom = openGame(`
     <div id="scroll-container">
-      <wc-simple-move-list>
+      <wc-simple-move-list scroll-container-id="scroll-container">
         <div class="main-line-row" data-whole-move-number="1">
           <div class="node main-line-ply">e4</div>
           <div class="node main-line-ply">e5</div>
@@ -33,13 +33,13 @@ test('shows the latest move number above the live move list', () => {
   `);
   const list = dom.window.document.querySelector('wc-simple-move-list');
   assert.equal(counter(dom.window.document).textContent, '2');
-  assert.equal(list.previousElementSibling, counter(dom.window.document));
+  assert.equal(list.parentElement.previousElementSibling, counter(dom.window.document));
   dom.window.close();
 });
 
 test('follows new moves even while an earlier move is selected', async () => {
   const dom = openGame(`
-    <div id="scroll-container"><wc-simple-move-list>
+    <div id="scroll-container"><wc-simple-move-list scroll-container-id="scroll-container">
       <div class="main-line-row" data-whole-move-number="1">
         <div class="node main-line-ply"><span class="selected">e4</span></div>
         <div class="node main-line-ply">e5</div>
@@ -60,7 +60,7 @@ test('follows new moves even while an earlier move is selected', async () => {
 test('appears when a live game loads after the page', async () => {
   const dom = openGame('<main></main>');
   dom.window.document.querySelector('main').innerHTML = `
-    <div id="scroll-container"><wc-simple-move-list>
+    <div id="scroll-container"><wc-simple-move-list scroll-container-id="scroll-container">
       <div class="main-line-row" data-whole-move-number="9">
         <div class="node main-line-ply">d4</div>
       </div>
@@ -90,10 +90,17 @@ test('keeps the counter outside the scrolling move list', () => {
   dom.window.close();
 });
 
-test('shows a dash for an empty initialized move list', () => {
+test('shows a dash for a recognized starting position', () => {
+  const pieces = [
+    'wr11', 'wn21', 'wb31', 'wq41', 'wk51', 'wb61', 'wn71', 'wr81',
+    'wp12', 'wp22', 'wp32', 'wp42', 'wp52', 'wp62', 'wp72', 'wp82',
+    'bp17', 'bp27', 'bp37', 'bp47', 'bp57', 'bp67', 'bp77', 'bp87',
+    'br18', 'bn28', 'bb38', 'bq48', 'bk58', 'bb68', 'bn78', 'br88',
+  ].map(piece => `<div class="piece ${piece.slice(0, 2)} square-${piece.slice(2)}"></div>`).join('');
   const dom = openGame(`
+    <wc-chess-board id="board-single">${pieces}</wc-chess-board>
     <div id="scroll-container">
-      <wc-simple-move-list><div class="toggle-timestamps"></div></wc-simple-move-list>
+      <wc-simple-move-list scroll-container-id="scroll-container" board-id="board-single"><div class="toggle-timestamps"></div></wc-simple-move-list>
     </div>
   `);
   assert.equal(counter(dom.window.document).textContent, '—');
@@ -102,7 +109,7 @@ test('shows a dash for an empty initialized move list', () => {
 
 test('hides the counter when the move list becomes unavailable', async () => {
   const dom = openGame(`
-    <div id="scroll-container"><wc-simple-move-list>
+    <div id="scroll-container"><wc-simple-move-list scroll-container-id="scroll-container">
       <div class="main-line-row" data-whole-move-number="15">
         <div class="node main-line-ply">Nf3</div>
       </div>
@@ -117,7 +124,7 @@ test('hides the counter when the move list becomes unavailable', async () => {
 
 test('hides instead of showing a stale value when move information is incomplete', async () => {
   const dom = openGame(`
-    <div id="scroll-container"><wc-simple-move-list>
+    <div id="scroll-container"><wc-simple-move-list scroll-container-id="scroll-container">
       <div class="main-line-row" data-whole-move-number="15">
         <div class="node main-line-ply">Nf3</div>
       </div>
@@ -145,7 +152,7 @@ test('does not display on the Analysis Board', () => {
 
 test('removes the counter when the live move list is removed', async () => {
   const dom = openGame(`
-    <main><wc-simple-move-list>
+    <main id="scroll-container"><wc-simple-move-list scroll-container-id="scroll-container">
       <div class="main-line-row" data-whole-move-number="15">
         <div class="node main-line-ply">Nf3</div>
       </div>
@@ -159,7 +166,7 @@ test('removes the counter when the live move list is removed', async () => {
 
 test('restores the counter when the move list becomes visible again', async () => {
   const dom = openGame(`
-    <main style="display: none"><wc-simple-move-list>
+    <main id="scroll-container" style="display: none"><wc-simple-move-list scroll-container-id="scroll-container">
       <div class="main-line-row" data-whole-move-number="15">
         <div class="node main-line-ply">Nf3</div>
       </div>
@@ -175,7 +182,7 @@ test('restores the counter when the move list becomes visible again', async () =
 
 test('hides the live counter after navigating to a different page', async () => {
   const dom = openGame(`
-    <main><wc-simple-move-list>
+    <main id="scroll-container"><wc-simple-move-list scroll-container-id="scroll-container">
       <div class="main-line-row" data-whole-move-number="15">
         <div class="node main-line-ply">Nf3</div>
       </div>
@@ -183,8 +190,58 @@ test('hides the live counter after navigating to a different page', async () => 
   `);
   await new Promise((resolve) => setImmediate(resolve));
   dom.window.history.pushState({}, '', '/analysis');
-  dom.window.dispatchEvent(new dom.window.PopStateEvent('popstate'));
-  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise((resolve) => setTimeout(resolve, 650));
   assert.equal(counter(dom.window.document), null);
+  dom.window.close();
+});
+
+test('does not put a counter inside an unknown scroll area', () => {
+  const dom = openGame(`
+    <div style="overflow: auto"><wc-simple-move-list>
+      <div class="main-line-row" data-whole-move-number="15">
+        <div class="node main-line-ply">Nf3</div>
+      </div>
+    </wc-simple-move-list></div>
+  `);
+  assert.ok(!counter(dom.window.document) || counter(dom.window.document).hidden);
+  dom.window.close();
+});
+
+test('hides the counter for completed games', () => {
+  const dom = openGame(`
+    <div id="scroll-container"><wc-simple-move-list scroll-container-id="scroll-container">
+      <div class="main-line-row" data-whole-move-number="15">
+        <div class="node main-line-ply">Nf3</div>
+      </div>
+      <div class="game-result">1-0</div>
+    </wc-simple-move-list></div>
+  `, 'https://www.chess.com/game/12345');
+  assert.ok(!counter(dom.window.document) || counter(dom.window.document).hidden);
+  dom.window.close();
+});
+
+test('hides an empty list until a starting board is recognized', () => {
+  const dom = openGame(`
+    <div id="scroll-container"><wc-simple-move-list scroll-container-id="scroll-container" board-id="board-single">
+      <div class="toggle-timestamps"></div>
+    </wc-simple-move-list></div>
+  `);
+  assert.ok(!counter(dom.window.document) || counter(dom.window.document).hidden);
+  dom.window.close();
+});
+
+test('appears after Chess.com connects the list to its scroll area', async () => {
+  const dom = openGame(`
+    <div id="scroll-container"><wc-simple-move-list>
+      <div class="main-line-row" data-whole-move-number="15">
+        <div class="node main-line-ply">Nf3</div>
+      </div>
+    </wc-simple-move-list></div>
+  `);
+  assert.equal(counter(dom.window.document), null);
+  dom.window.document.querySelector('wc-simple-move-list')
+    .setAttribute('scroll-container-id', 'scroll-container');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(counter(dom.window.document).textContent, '15');
   dom.window.close();
 });
